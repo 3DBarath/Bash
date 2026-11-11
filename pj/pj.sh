@@ -38,7 +38,15 @@ format_projects() {
   awk -v home="$HOME" '{
     orig = $0
     if (orig ~ /^ssh:/) {
-      printf "%-26s \033[38;5;115m%s\033[0m\t%s\n", substr(orig, 5), "remote", orig
+      e = substr(orig, 5)
+      if (index(e, "|")) {
+        name = substr(e, 1, index(e, "|") - 1)
+        dest = substr(e, index(e, "|") + 1)
+      } else {
+        name = e
+        dest = e
+      }
+      printf "%-26s \033[38;5;115m%s\033[0m\t%s\n", name, dest, orig
       next
     }
     rel = orig
@@ -48,9 +56,34 @@ format_projects() {
   }' "$PJ_FILE"
 }
 
+# Entry layout is ssh:NAME|user@host; NAME is optional
+ssh_name() {
+  local e="${1#ssh:}"
+  printf '%s\n' "${e%%|*}"
+}
+
+ssh_dest() {
+  local e="${1#ssh:}"
+  printf '%s\n' "${e#*|}"
+}
+
+# Bring tailscale up before an SSH connect; sudo prompts in the terminal
+ensure_tailnet() {
+  if ! command -v tailscale >/dev/null 2>&1; then
+    return 0
+  fi
+  if systemctl is-active --quiet tailscaled 2>/dev/null && [[ -n "$(tailscale ip -4 2>/dev/null)" ]]; then
+    return 0
+  fi
+  printf "${DIM}Tailscale is not up. Starting it...${RESET}\n" >&2
+  sudo systemctl start tailscaled && sudo tailscale up
+}
+
 # Open an SSH session; SSHPASS keeps the password out of the process list
 connect_ssh() {
-  local dest="${1#ssh:}"
+  local dest
+  dest=$(ssh_dest "$1")
+  ensure_tailnet || return 1
   if [[ -n "${PJ_SSH_PASSWORD:-}" ]] && command -v sshpass >/dev/null; then
     SSHPASS="$PJ_SSH_PASSWORD" sshpass -e ssh -A "$dest"
   else
@@ -89,10 +122,14 @@ case "${1:-}" in
 
   ssh)
     if [[ -z "${2:-}" ]]; then
-      printf "${DIM}Usage: pj ssh user@host${RESET}\n" >&2
+      printf "${DIM}Usage: pj ssh [name] user@host${RESET}\n" >&2
       exit 1
     fi
-    entry="ssh:${2#ssh:}"
+    if [[ -n "${3:-}" ]]; then
+      entry="ssh:${2}|${3#ssh:}"
+    else
+      entry="ssh:${2#ssh:}"
+    fi
     if ! grep -Fxq "$entry" "$PJ_FILE" 2>/dev/null; then
       (echo "$entry"; cat "$PJ_FILE") > "$PJ_FILE.tmp" && mv "$PJ_FILE.tmp" "$PJ_FILE"
       printf "${SUCCESS}✓${RESET}  Added: %s\n" "$entry" >&2
@@ -165,7 +202,7 @@ case "${1:-}" in
     printf "  ${BOLD}Commands${RESET}\n\n" >&2
     printf "    ${ACCENT}%-12s${RESET} %s\n" "pj" "Fuzzy select and cd into project (MRU order)" >&2
     printf "    ${ACCENT}%-12s${RESET} %s\n" "pj this" "Save current directory" >&2
-    printf "    ${ACCENT}%-12s${RESET} %s\n" "pj ssh" "Save a remote host (user@host)" >&2
+    printf "    ${ACCENT}%-12s${RESET} %s\n" "pj ssh" "Save a remote host (name user@host)" >&2
     printf "    ${ACCENT}%-12s${RESET} %s\n" "pj connect" "Open an SSH session (ssh -A)" >&2
     printf "    ${ACCENT}%-12s${RESET} %s\n" "pj rm" "Select a project to remove" >&2
     printf "    ${ACCENT}%-12s${RESET} %s\n" "pj rm this" "Remove current directory" >&2
@@ -213,7 +250,7 @@ case "${1:-}" in
       if [[ "$PJ_ACTIONS" == "1" ]]; then
         printf "%s\n%s\n" "$key" "$target"
       else
-        printf "${DIM}Remote host. Run:${RESET} pj connect %s\n" "${target#ssh:}" >&2
+        printf "${DIM}Remote host. Run:${RESET} pj connect %s\n" "$(ssh_dest "$target")" >&2
       fi
     elif [[ -n "$target" && -d "$target" ]]; then
       touch_mru "$target"

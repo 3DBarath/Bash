@@ -19,8 +19,8 @@ pj
 # Save current directory to project list
 pj this
 
-# Save a remote host (opens with ssh -A)
-pj ssh gces@100.69.192.67
+# Save a remote host with a display name (opens with ssh -A)
+pj ssh Fedora gces@100.69.192.67
 
 # Open a saved remote host
 pj connect gces@100.69.192.67
@@ -95,7 +95,13 @@ Plain `a`, `o`, and `d` stay available for filtering the list.
 
 ### 3.1 SSH hosts
 
-`pj ssh user@host` saves a remote host in the same list. Select it in the popup to open `ssh -A` in a new Alacritty window.
+`pj ssh Fedora user@host` saves a remote host with the name `Fedora`. Use one argument to save a host without a name. The popup shows the name, and the dimmed text shows `user@host`.
+
+Select the host in the popup to open `ssh -A` in a new Alacritty window.
+
+Before the connect, `pj` checks tailscale:
+- If `tailscaled` is active and the node has an IPv4 address, `pj` connects.
+- If not, `pj` runs `sudo systemctl start tailscaled` and `sudo tailscale up`. The sudo prompt appears in the same window.
 
 The password is not in the script. Put it in `pj/.env` (ignored by git):
 ```bash
