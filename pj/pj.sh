@@ -5,9 +5,16 @@ set -euo pipefail
 PJ_DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/pj"
 PJ_FILE="$PJ_DATA_DIR/projects"
 PJ_ACTIONS="${PJ_ACTIONS:-0}"
+PJ_ENV="${PJ_ENV:-$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.env}"
 
 mkdir -p "$PJ_DATA_DIR"
 touch "$PJ_FILE"
+
+if [[ -f "$PJ_ENV" ]]; then
+  # shellcheck disable=SC1090
+  . "$PJ_ENV"
+fi
+export PJ_SSH_PASSWORD="${PJ_SSH_PASSWORD:-}"
 
 # Colors
 if [[ -t 2 ]]; then
@@ -26,12 +33,38 @@ else
   RESET=""
 fi
 
+# Format saved entries for fzf: name, dimmed detail, tab, raw entry
+format_projects() {
+  awk -v home="$HOME" '{
+    orig = $0
+    if (orig ~ /^ssh:/) {
+      printf "%-26s \033[38;5;115m%s\033[0m\t%s\n", substr(orig, 5), "remote", orig
+      next
+    }
+    rel = orig
+    sub("^" home "/", "", rel)
+    n = split(rel, p, "/")
+    printf "%-26s \033[38;5;242m%s\033[0m\t%s\n", p[n], rel, orig
+  }' "$PJ_FILE"
+}
+
+# Open an SSH session; SSHPASS keeps the password out of the process list
+connect_ssh() {
+  local dest="${1#ssh:}"
+  if [[ -n "${PJ_SSH_PASSWORD:-}" ]] && command -v sshpass >/dev/null; then
+    SSHPASS="$PJ_SSH_PASSWORD" sshpass -e ssh -A "$dest"
+  else
+    ssh -A "$dest"
+  fi
+}
+
 # Touch / bump project to top of list (MRU)
 touch_mru() {
   local target="$1"
   if grep -Fxq "$target" "$PJ_FILE" 2>/dev/null; then
     # Move to top: put target first, then remaining lines
-    (echo "$target"; grep -Fvx "$target" "$PJ_FILE") > "$PJ_FILE.tmp" && mv "$PJ_FILE.tmp" "$PJ_FILE"
+    { echo "$target"; grep -Fvx "$target" "$PJ_FILE" || true; } > "$PJ_FILE.tmp"
+    mv "$PJ_FILE.tmp" "$PJ_FILE"
   fi
 }
 
@@ -54,11 +87,35 @@ case "${1:-}" in
     fi
     ;;
 
+  ssh)
+    if [[ -z "${2:-}" ]]; then
+      printf "${DIM}Usage: pj ssh user@host${RESET}\n" >&2
+      exit 1
+    fi
+    entry="ssh:${2#ssh:}"
+    if ! grep -Fxq "$entry" "$PJ_FILE" 2>/dev/null; then
+      (echo "$entry"; cat "$PJ_FILE") > "$PJ_FILE.tmp" && mv "$PJ_FILE.tmp" "$PJ_FILE"
+      printf "${SUCCESS}✓${RESET}  Added: %s\n" "$entry" >&2
+    else
+      touch_mru "$entry"
+      printf "${DIM}Updated recency:${RESET} %s\n" "$entry" >&2
+    fi
+    ;;
+
+  connect)
+    if [[ -z "${2:-}" ]]; then
+      printf "${DIM}Usage: pj connect user@host${RESET}\n" >&2
+      exit 1
+    fi
+    connect_ssh "$2"
+    ;;
+
   rm)
     if [[ "${2:-}" == "this" ]]; then
       cur="${3:-$PWD}"
       if grep -Fxq "$cur" "$PJ_FILE" 2>/dev/null; then
-        grep -Fvx "$cur" "$PJ_FILE" > "$PJ_FILE.tmp" && mv "$PJ_FILE.tmp" "$PJ_FILE"
+        { grep -Fvx "$cur" "$PJ_FILE" || true; } > "$PJ_FILE.tmp"
+        mv "$PJ_FILE.tmp" "$PJ_FILE"
         printf "${ERROR}✓${RESET}  Removed: %s\n" "$cur" >&2
       else
         printf "${DIM}Not in project list:${RESET} %s\n" "$cur" >&2
@@ -71,14 +128,7 @@ case "${1:-}" in
       exit 0
     fi
 
-    selection=$(awk -v home="$HOME" '{
-      orig = $0
-      rel = $0
-      sub("^" home "/", "", rel)
-      n = split(rel, p, "/")
-      name = p[n]
-      printf "%-26s \033[38;5;242m%s\033[0m\t%s\n", name, rel, orig
-    }' "$PJ_FILE" | fzf \
+    selection=$(format_projects | fzf \
       --ansi \
       --delimiter='\t' \
       --with-nth=1 \
@@ -91,7 +141,8 @@ case "${1:-}" in
 
     target=$(printf "%s" "$selection" | cut -f2)
     if [[ -n "$target" ]]; then
-      grep -Fvx "$target" "$PJ_FILE" > "$PJ_FILE.tmp" && mv "$PJ_FILE.tmp" "$PJ_FILE"
+      { grep -Fvx "$target" "$PJ_FILE" || true; } > "$PJ_FILE.tmp"
+      mv "$PJ_FILE.tmp" "$PJ_FILE"
       printf "${ERROR}✓${RESET}  Removed: %s\n" "$target" >&2
     fi
     ;;
@@ -114,6 +165,8 @@ case "${1:-}" in
     printf "  ${BOLD}Commands${RESET}\n\n" >&2
     printf "    ${ACCENT}%-12s${RESET} %s\n" "pj" "Fuzzy select and cd into project (MRU order)" >&2
     printf "    ${ACCENT}%-12s${RESET} %s\n" "pj this" "Save current directory" >&2
+    printf "    ${ACCENT}%-12s${RESET} %s\n" "pj ssh" "Save a remote host (user@host)" >&2
+    printf "    ${ACCENT}%-12s${RESET} %s\n" "pj connect" "Open an SSH session (ssh -A)" >&2
     printf "    ${ACCENT}%-12s${RESET} %s\n" "pj rm" "Select a project to remove" >&2
     printf "    ${ACCENT}%-12s${RESET} %s\n" "pj rm this" "Remove current directory" >&2
     printf "    ${ACCENT}%-12s${RESET} %s\n" "pj list" "Print saved projects" >&2
@@ -132,14 +185,7 @@ case "${1:-}" in
       expect_args=(--expect=alt-a,alt-o,alt-d)
     fi
 
-    selection=$(awk -v home="$HOME" '{
-      orig = $0
-      rel = $0
-      sub("^" home "/", "", rel)
-      n = split(rel, p, "/")
-      name = p[n]
-      printf "%-26s \033[38;5;242m%s\033[0m\t%s\n", name, rel, orig
-    }' "$PJ_FILE" | fzf \
+    selection=$(format_projects | fzf \
       --ansi \
       --delimiter='\t' \
       --with-nth=1 \
@@ -162,7 +208,14 @@ case "${1:-}" in
     fi
 
     target=$(printf "%s" "$selection" | cut -f2)
-    if [[ -n "$target" && -d "$target" ]]; then
+    if [[ "$target" == ssh:* ]]; then
+      touch_mru "$target"
+      if [[ "$PJ_ACTIONS" == "1" ]]; then
+        printf "%s\n%s\n" "$key" "$target"
+      else
+        printf "${DIM}Remote host. Run:${RESET} pj connect %s\n" "${target#ssh:}" >&2
+      fi
+    elif [[ -n "$target" && -d "$target" ]]; then
       touch_mru "$target"
       if [[ "$PJ_ACTIONS" == "1" ]]; then
         printf "%s\n%s\n" "$key" "$target"

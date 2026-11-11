@@ -23,14 +23,18 @@ if [[ -s "$TMP_TARGET" ]]; then
   mapfile -t LINES < "$TMP_TARGET"
   KEY="${LINES[0]:-}"
   TARGET="${LINES[1]:-}"
-  if [[ -n "$TARGET" && -d "$TARGET" ]]; then
+  if [[ -n "$TARGET" ]]; then
     pj-cli touch "$TARGET"
-    case "$KEY" in
-      alt-a) alacritty --working-directory "$TARGET" -e agy & ;;
-      alt-o) alacritty --working-directory "$TARGET" -e opencode & ;;
-      alt-d) dolphin "$TARGET" & ;;
-      *) alacritty --working-directory "$TARGET" & ;;
-    esac
+    if [[ "$TARGET" == ssh:* ]]; then
+      alacritty -e pj-cli connect "$TARGET" &
+    else
+      case "$KEY" in
+        alt-a) alacritty --working-directory "$TARGET" -e agy & ;;
+        alt-o) alacritty --working-directory "$TARGET" -e opencode & ;;
+        alt-d) dolphin "$TARGET" & ;;
+        *) alacritty --working-directory "$TARGET" & ;;
+      esac
+    fi
     disown
   fi
 fi

@@ -19,6 +19,12 @@ pj
 # Save current directory to project list
 pj this
 
+# Save a remote host (opens with ssh -A)
+pj ssh gces@100.69.192.67
+
+# Open a saved remote host
+pj connect gces@100.69.192.67
+
 # Interactively remove a project from the list
 pj rm
 
@@ -59,7 +65,7 @@ Because a child process cannot change its parent shell's working directory, thin
   ```bash
   pj() {
     case "${1:-}" in
-      this|rm|list|help|-h|--help)
+      this|ssh|connect|rm|list|help|-h|--help)
         pj-cli "$@"
         ;;
       *)
@@ -81,14 +87,26 @@ In the popup picker, hold Alt with a key to start a tool in the selected project
 | Key | Action |
 | --- | --- |
 | `Enter` | Open a plain Alacritty window |
-| `Alt+A` | Start `agy` in Alacritty |
+| `Alt+A` | Start `agy` in Alacritty (remote host: `ssh -A`) |
 | `Alt+O` | Start `opencode` in Alacritty |
 | `Alt+D` | Open the folder in Dolphin |
 
 Plain `a`, `o`, and `d` stay available for filtering the list.
+
+### 3.1 SSH hosts
+
+`pj ssh user@host` saves a remote host in the same list. Select it in the popup to open `ssh -A` in a new Alacritty window.
+
+The password is not in the script. Put it in `pj/.env` (ignored by git):
+```bash
+cp pj/.env.example pj/.env
+# set PJ_SSH_PASSWORD in pj/.env
+```
+`pj` reads this file and sends the password through `sshpass -e`, so it does not show in `ps`.
 
 ### 4. Storage Location
 Project paths are saved to standard XDG data directory:
 ```
 ~/.local/share/pj/projects
 ```
+Remote hosts are saved in the same file with the `ssh:` prefix.
