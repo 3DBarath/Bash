@@ -5,16 +5,9 @@ set -euo pipefail
 PJ_DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/pj"
 PJ_FILE="$PJ_DATA_DIR/projects"
 PJ_ACTIONS="${PJ_ACTIONS:-0}"
-PJ_ENV="${PJ_ENV:-$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.env}"
 
 mkdir -p "$PJ_DATA_DIR"
 touch "$PJ_FILE"
-
-if [[ -f "$PJ_ENV" ]]; then
-  # shellcheck disable=SC1090
-  . "$PJ_ENV"
-fi
-export PJ_SSH_PASSWORD="${PJ_SSH_PASSWORD:-}"
 
 # Colors
 if [[ -t 2 ]]; then
@@ -79,16 +72,12 @@ ensure_tailnet() {
   sudo systemctl start tailscaled && sudo tailscale up
 }
 
-# Open an SSH session; SSHPASS keeps the password out of the process list
+# Open an SSH session. The key pair does the authentication, so no password is stored
 connect_ssh() {
   local dest
   dest=$(ssh_dest "$1")
   ensure_tailnet || return 1
-  if [[ -n "${PJ_SSH_PASSWORD:-}" ]] && command -v sshpass >/dev/null; then
-    SSHPASS="$PJ_SSH_PASSWORD" sshpass -e ssh -A "$dest"
-  else
-    ssh -A "$dest"
-  fi
+  ssh -A "$dest"
 }
 
 # Touch / bump project to top of list (MRU)
