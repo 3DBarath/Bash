@@ -100,8 +100,8 @@ Plain `a`, `o`, and `d` stay available for filtering the list.
 Select the host in the popup to open `ssh -A` in a new Alacritty window.
 
 Before the connect, `pj` checks tailscale:
-- If `tailscaled` is active and the node has an IPv4 address, `pj` connects.
-- If not, `pj` runs `sudo systemctl start tailscaled` and `sudo tailscale up`. The sudo prompt appears in the same window.
+- If `tailscaled` is inactive, `pj` runs `sudo systemctl start tailscaled`.
+- If the backend state is not `Running`, `pj` runs `sudo tailscale up`. The sudo prompt appears in the same window.
 
 The password is not in the script. Put it in `pj/.env` (ignored by git):
 ```bash

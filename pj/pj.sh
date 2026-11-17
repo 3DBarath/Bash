@@ -65,11 +65,13 @@ ensure_tailnet() {
   if ! command -v tailscale >/dev/null 2>&1; then
     return 0
   fi
-  if systemctl is-active --quiet tailscaled 2>/dev/null && [[ -n "$(tailscale ip -4 2>/dev/null)" ]]; then
-    return 0
+  if ! systemctl is-active --quiet tailscaled 2>/dev/null; then
+    printf "${DIM}Starting tailscaled...${RESET}\n" >&2
+    sudo systemctl start tailscaled || return 1
   fi
-  printf "${DIM}Tailscale is not up. Starting it...${RESET}\n" >&2
-  sudo systemctl start tailscaled && sudo tailscale up
+  tailscale status --json 2>/dev/null | grep -q '"BackendState": *"Running"' && return 0
+  printf "${DIM}Tailscale is not up. Connecting...${RESET}\n" >&2
+  sudo tailscale up
 }
 
 # Open an SSH session. The key pair does the authentication, so no password is stored
