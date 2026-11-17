@@ -74,12 +74,25 @@ ensure_tailnet() {
   sudo tailscale up
 }
 
+# Wait for TCP on the peer. An ssh socket opened before the tailnet route is
+# ready binds to the LAN address and never recovers, so probe first.
+wait_ssh_port() {
+  local host="${1##*@}" port="${2:-22}" i
+  timeout 2 bash -c "exec 3<>/dev/tcp/${host}/${port}" 2>/dev/null && return 0
+  printf "${DIM}Waiting for %s:%s...${RESET}\n" "$host" "$port" >&2
+  for i in {1..5}; do
+    timeout 2 bash -c "exec 3<>/dev/tcp/${host}/${port}" 2>/dev/null && return 0
+  done
+  return 0
+}
+
 # Open an SSH session. The key pair does the authentication, so no password is stored
 connect_ssh() {
   local dest
   dest=$(ssh_dest "$1")
   ensure_tailnet || return 1
-  ssh -A "$dest"
+  wait_ssh_port "$dest"
+  ssh -A -o ConnectTimeout=15 "$dest"
 }
 
 # Touch / bump project to top of list (MRU)

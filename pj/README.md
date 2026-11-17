@@ -102,6 +102,7 @@ Select the host in the popup to open `ssh -A` in a new Alacritty window.
 Before the connect, `pj` checks tailscale:
 - If `tailscaled` is inactive, `pj` runs `sudo systemctl start tailscaled`.
 - If the backend state is not `Running`, `pj` runs `sudo tailscale up`. The sudo prompt appears in the same window.
+- Then `pj` waits until TCP port 22 on the host answers, and runs `ssh -A` with `ConnectTimeout=15`.
 
 The password is not in the script. Put it in `pj/.env` (ignored by git):
 ```bash
