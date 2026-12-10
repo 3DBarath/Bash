@@ -223,7 +223,7 @@ case "${1:-}" in
     # Read MRU list directly (preserving file order)
     expect_args=()
     if [[ "$PJ_ACTIONS" == "1" ]]; then
-      expect_args=(--expect=alt-a,alt-o,alt-d)
+      expect_args=(--expect=alt-a,alt-o,alt-d,alt-e)
     fi
 
     selection=$(format_projects | fzf \

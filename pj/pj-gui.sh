@@ -28,7 +28,7 @@ if [[ -s "$TMP_TARGET" ]]; then
     if [[ "$TARGET" == ssh:* ]]; then
       entry="${TARGET#ssh:}"
       dest="${entry#*|}"
-      if [[ "$KEY" == "alt-d" && "$dest" == *@* ]]; then
+      if [[ "$KEY" == "alt-d" || "$KEY" == "alt-e" ]] && [[ "$dest" == *@* ]]; then
         if command -v fedora-transfer >/dev/null 2>&1; then
           REMOTE_USER="${dest%@*}" REMOTE_HOST="${dest##*@}" fedora-transfer gui &
         else
@@ -41,7 +41,7 @@ if [[ -s "$TMP_TARGET" ]]; then
       case "$KEY" in
         alt-a) alacritty --working-directory "$TARGET" -e agy & ;;
         alt-o) alacritty --working-directory "$TARGET" -e opencode & ;;
-        alt-d) dolphin "$TARGET" & ;;
+        alt-d | alt-e) dolphin "$TARGET" & ;;
         *) alacritty --working-directory "$TARGET" & ;;
       esac
     fi
