@@ -89,7 +89,7 @@ In the popup picker, hold Alt with a key to start a tool in the selected project
 | `Enter` | Open a plain Alacritty window |
 | `Alt+A` | Start `agy` in Alacritty (remote host: `ssh -A`) |
 | `Alt+O` | Start `opencode` in Alacritty |
-| `Alt+D` | Open the folder in Dolphin |
+| `Alt+D` | Open the folder in Dolphin. For a remote host: `fedora-transfer gui` |
 
 Plain `a`, `o`, and `d` stay available for filtering the list.
 
@@ -98,6 +98,8 @@ Plain `a`, `o`, and `d` stay available for filtering the list.
 `pj ssh Fedora user@host` saves a remote host with the name `Fedora`. Use one argument to save a host without a name. The popup shows the name, and the dimmed text shows `user@host`.
 
 Select the host in the popup to open `ssh -A` in a new Alacritty window.
+`Alt+D` on a host runs `fedora-transfer gui` with that host, which opens Dolphin
+at `sftp://USER@HOST/home/USER/Downloads`.
 
 Before the connect, `pj` checks tailscale:
 - If `tailscaled` is inactive, `pj` runs `sudo systemctl start tailscaled`.

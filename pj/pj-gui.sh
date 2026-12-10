@@ -26,7 +26,17 @@ if [[ -s "$TMP_TARGET" ]]; then
   if [[ -n "$TARGET" ]]; then
     pj-cli touch "$TARGET"
     if [[ "$TARGET" == ssh:* ]]; then
-      alacritty -e pj-cli connect "$TARGET" &
+      entry="${TARGET#ssh:}"
+      dest="${entry#*|}"
+      if [[ "$KEY" == "alt-d" && "$dest" == *@* ]]; then
+        if command -v fedora-transfer >/dev/null 2>&1; then
+          REMOTE_USER="${dest%@*}" REMOTE_HOST="${dest##*@}" fedora-transfer gui &
+        else
+          notify-send "pj" "fedora-transfer not found in PATH" || true
+        fi
+      else
+        alacritty -e pj-cli connect "$TARGET" &
+      fi
     else
       case "$KEY" in
         alt-a) alacritty --working-directory "$TARGET" -e agy & ;;
