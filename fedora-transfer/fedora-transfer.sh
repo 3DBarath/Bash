@@ -20,6 +20,7 @@ set -euo pipefail
 REMOTE_USER="${REMOTE_USER:-gces}"
 REMOTE_HOST="${REMOTE_HOST:-100.69.192.67}"
 REMOTE_DIR="${REMOTE_DIR:-/home/gces/Downloads}"
+REMOTE_GUI_DIR="${REMOTE_GUI_DIR:-/home/gces}"
 LOCAL_DIR="${LOCAL_DIR:-$PWD}"
 PASS_FILE="${PASS_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/fedora-transfer/pass}"
 
@@ -324,12 +325,13 @@ interactive() {
 }
 
 cmd_gui() {
+  local dir="${1:-$REMOTE_GUI_DIR}"
   if command -v dolphin >/dev/null 2>&1; then
-    dolphin "sftp://$REMOTE_USER@$REMOTE_HOST$REMOTE_DIR" >/dev/null 2>&1 &
-    emit "opened remote folder in Dolphin"
+    dolphin "sftp://$REMOTE_USER@$REMOTE_HOST$dir" >/dev/null 2>&1 &
+    emit "opened $REMOTE_USER@$REMOTE_HOST:$dir in Dolphin"
   elif command -v code >/dev/null 2>&1; then
-    code --remote "ssh-remote+$REMOTE_USER@$REMOTE_HOST" "$REMOTE_DIR" >/dev/null 2>&1 &
-    emit "opened remote folder in VS Code"
+    code --remote "ssh-remote+$REMOTE_USER@$REMOTE_HOST" "$dir" >/dev/null 2>&1 &
+    emit "opened $REMOTE_USER@$REMOTE_HOST:$dir in VS Code"
   else
     fail "no GUI file manager found (dolphin or code)" 2
   fi
@@ -346,7 +348,7 @@ commands:
   diff         <remote_dir> [local]  dry-run, list what a pull would change
   ls           [dir]                 list remote dir
   status                             host + auth check
-  gui                                open remote in Dolphin or VS Code
+  gui          [dir]                 open remote dir (default /home/gces)
 
 flags:
   --json       one JSON object per command on stdout, errors as JSON on stderr
@@ -359,7 +361,7 @@ flags:
   --timeout SEC ssh connect timeout, default 10
 
 exit: 0 ok | 1 usage | 2 path missing | 3 connection or auth | 4 transfer failed
-env:  REMOTE_USER REMOTE_HOST REMOTE_DIR LOCAL_DIR REMOTE_PASS PASS_FILE
+env:  REMOTE_USER REMOTE_HOST REMOTE_DIR REMOTE_GUI_DIR LOCAL_DIR REMOTE_PASS PASS_FILE
 EOF
 }
 
@@ -403,7 +405,7 @@ case "$cmd" in
   sync) cmd_sync "$@" ;;
   diff) cmd_diff "$@" ;;
   ls) cmd_ls "$@" ;;
-  gui) cmd_gui ;;
+  gui) cmd_gui "$@" ;;
   status | ping) cmd_status ;;
   "") [[ -t 0 ]] && { interactive; exit 0; }; usage; exit 1 ;;
   *) fail "unknown command: $cmd (try --help)" 1 ;;

@@ -10,7 +10,7 @@ fedora-transfer diff <remote_dir> [local_dir] # dry-run, what a pull changes
 fedora-transfer sync up|down [local] [remote] # shared filenames only
 fedora-transfer ls   [dir]                    # list remote
 fedora-transfer status                        # host + auth check
-fedora-transfer gui                           # Dolphin or VS Code
+fedora-transfer gui [dir]                     # Dolphin or VS Code, default /home/gces
 ```
 
 `~/.local/bin/fedora-download` is a link to the same script. Called under that
@@ -36,6 +36,9 @@ The destination is the parent directory. `down <remote_dir> /tmp/x` creates
 | `--exclude PAT` | rsync filter, repeatable |
 | `--include PAT` | rsync filter, repeatable |
 | `--timeout SEC` | SSH connect timeout, default 10 |
+
+`gui` opens `sftp://USER@HOST/home/gces` unless a directory is given or
+`REMOTE_GUI_DIR` is set. `up` still defaults to the remote `Downloads`.
 | `-h, --help` | Usage |
 
 Flags go before or after the command.
