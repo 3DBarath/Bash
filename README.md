@@ -16,7 +16,8 @@ Personal collection of minimal, focused shell tools and desktop workflow integra
 All utilities link into `~/.local/bin/` so they are available in your `$PATH`:
 
 ```
-~/.local/bin/fedora-transfer -> Documents/Bash/fedora-transfer/fedora-transfer.sh
+~/.local/bin/fedora-transfer  -> Documents/Bash/fedora-transfer/fedora-transfer.sh
+~/.local/bin/fedora-download  -> Documents/Bash/fedora-transfer/fedora-transfer.sh
 ~/.local/bin/pj-cli          -> Documents/Bash/pj/pj.sh
 ~/.local/bin/pj-gui          -> Documents/Bash/pj/pj-gui.sh
 ```
