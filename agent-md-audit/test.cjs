@@ -19,3 +19,17 @@ try {
     assert.equal(rows.filter(r=>r.duplicateOf).length,3)
   }
 } finally { fs.rmSync(root,{recursive:true}) }
+const split = require('./compress.cjs')
+const selected = new Set(['Commands'])
+for (const eol of ['\n','\r\n']) {
+  const top=['# Instructions','~~~','## Commands','~~~','<!--','## Commands','-->',''].join(eol)
+  const commands=['## Commands','```sh','# example','## Rules','```',''].join(eol)
+  const rules='## Rules'+eol+'Never publish.'
+  const result=split(top+commands+rules,'guide.md',selected)
+  assert(result.reference.startsWith(commands))
+  assert(result.entry.startsWith(top) && result.entry.endsWith(rules))
+  assert.equal(split(result.entry,'guide.md',selected).entry,result.entry)
+}
+assert.throws(()=>split('~~~\n## Commands','x.md',selected))
+const nested=split('## Architecture\n### Map\nA\n### Rules\nB','x.md',new Set(['### Map']))
+assert(nested.entry.includes('### Rules') && !nested.reference.includes('### Rules'))

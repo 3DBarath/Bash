@@ -6,7 +6,7 @@ Personal collection of minimal, focused shell tools and desktop workflow integra
 
 | Tool | Description | Location |
 |---|---|---|
-| [`agent-md-audit`](./agent-md-audit/) | Offline Markdown token inventory and budget checks | `Documents/Bash/agent-md-audit` |
+| [`agent-md-audit`](./agent-md-audit/) | Offline Markdown token audit and section compressor | `Documents/Bash/agent-md-audit` |
 | [`fedora-transfer`](./fedora-transfer/) | High-speed file synchronization and interactive browser for remote Fedora build machine | `Documents/Bash/fedora-transfer` |
 | [`pj`](./pj/) | Frictionless project navigator with MRU tracking, Bash/Fish wrappers, and Spotlight-style GUI launcher | `Documents/Bash/pj` |
 
