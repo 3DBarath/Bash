@@ -13,12 +13,17 @@ function tokenizer() {
   }
 }
 const {encode} = tokenizer()
+const count = text => encode(text,{allowedSpecial:'all'}).length
+module.exports = count
+if (require.main !== module) return
 const skip = new Set('.git .gradle .venv .next .cache .worktrees node_modules vendor build target dist __pycache__'.split(' '))
 const entries = /^(agents?(\.override)?|claude|gemini)\.md$/i
 const seen = new Map()
 const files = []
 function visit(file,explicit=false) {
-  const stat = fs.lstatSync(file)
+  const stat = fs.lstatSync(file,{throwIfNoEntry:false})
+  if (!stat && !explicit) return
+  if (!stat) throw Error('Missing path: '+file)
   if (stat.isSymbolicLink()) return
   if (stat.isDirectory()) {
     for (const child of fs.readdirSync(file).sort())
@@ -26,14 +31,14 @@ function visit(file,explicit=false) {
     return
   }
   const name = path.basename(file)
-  if (!stat.isFile() || !/\.md$/i.test(name)) return
+  if (!stat.isFile() || !/\.(?:md|mdc|markdown)$/i.test(name)) return
   const kind = file.includes('/docs/i18n/') ? 'translation' : entries.test(name) ? 'entry' :
     /^skill\.md$/i.test(name) ? 'skill' : /^(architecture|contributing|handoff)\.md$/i.test(name) ||
-    /\/(docs|rules|skills|agents|references)\//i.test(file) || explicit ? 'reference' : null
+    /\/(docs|rules|skills|agents|references|commands|workflows|instructions)\//i.test(file) || explicit ? 'reference' : 'other'
   if (!kind || seen.has(file)) return
   const data = fs.readFileSync(file)
   const sha256 = createHash('sha256').update(data).digest('hex')
-  const item = {file,kind,tokens:encode(data.toString(),{allowedSpecial:'all'}).length,sha256}
+  const item = {file,kind,tokens:count(data.toString()),sha256}
   if (seen.has(sha256)) item.duplicateOf = seen.get(sha256)
   else seen.set(sha256,file)
   seen.set(file,true)
