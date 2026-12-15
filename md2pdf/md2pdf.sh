@@ -42,6 +42,14 @@ while [[ "$1" =~ ^- ]]; do
     esac
 done
 
+# Fail fast if conversion tools are missing, before opening the editor
+for tool in pandoc weasyprint; do
+    if ! command -v "$tool" &> /dev/null; then
+        echo "Error: '$tool' not found. Install it first, e.g. on Arch/CachyOS: sudo pacman -S pandoc weasyprint"
+        exit 1
+    fi
+done
+
 # Determine filename
 if [[ -n "$1" ]]; then
     filename="$1"
