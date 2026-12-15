@@ -1,0 +1,179 @@
+/* Page Setup */
+@page {
+    size: A4;
+    margin: 20mm;
+    background-color: #0d1117;
+    @bottom-right {
+        content: counter(page);
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 9pt;
+        color: #8b949e;
+    }
+}
+
+/* Base Body Styles */
+body {
+    font-family: 'Inter', system-ui, sans-serif;
+    color: #c9d1d9;
+    background-color: #0d1117;
+    line-height: 1.6;
+    font-size: 11pt;
+}
+
+/* Paragraph spacing */
+p { margin: 0.5em 0; }
+
+/* Headings with a colored theme accent */
+h1, h2, h3, h4 {
+    color: #58a6ff;
+    font-weight: 600;
+    margin-top: 24px;
+    margin-bottom: 16px;
+}
+
+h1 {
+    border-bottom: 2px solid #30363d;
+    padding-bottom: 0.3em;
+    font-size: 18pt;
+}
+
+h2 {
+    border-bottom: 1px solid #21262d;
+    padding-bottom: 0.2em;
+    font-size: 15pt;
+}
+
+h3 { font-size: 13pt; }
+
+/* Avoid headings getting orphaned from their content */
+h1, h2, h3, h4 { page-break-after: avoid; }
+
+/* Code Blocks Styling */
+pre {
+    background-color: #161b22;
+    border-radius: 6px;
+    padding: 16px;
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 10pt;
+    overflow: auto;
+    border: 1px solid #30363d;
+    page-break-inside: avoid;
+    color: #c9d1d9;
+}
+
+code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5pt;
+    background-color: rgba(240,246,252,0.15);
+    padding: 0.2em 0.4em;
+    border-radius: 3px;
+    color: #f0f6fc;
+}
+
+/* Inline code in headings shouldn't have background */
+h1 code, h2 code, h3 code { background: none; font-size: inherit; }
+
+/* Tables */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 10pt;
+    page-break-inside: auto;
+}
+
+tr {
+    page-break-inside: avoid;
+}
+
+th, td {
+    border: 1px solid #21262d;
+    padding: 8px 12px;
+    text-align: left;
+}
+
+th {
+    background-color: #161b22;
+    font-weight: 600;
+    color: #58a6ff;
+}
+
+tr:nth-child(even) td { background-color: #0d1117; }
+
+/* Blockquotes */
+blockquote {
+    margin: 16px 0;
+    padding: 8px 16px;
+    border-left: 4px solid #30363d;
+    background-color: #161b22;
+    color: #8b949e;
+    font-style: italic;
+    page-break-inside: avoid;
+}
+
+blockquote p { margin: 0.3em 0; }
+
+/* Lists */
+ul, ol {
+    padding-left: 24px;
+    margin: 8px 0;
+}
+
+li { margin: 4px 0; }
+
+/* Horizontal rules */
+hr {
+    border: none;
+    border-top: 2px solid #30363d;
+    margin: 24px 0;
+}
+
+/* Links */
+a {
+    color: #58a6ff;
+    text-decoration: none;
+}
+
+a:hover { text-decoration: underline; }
+
+/* Images */
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 16px auto;
+    page-break-inside: avoid;
+}
+
+/* Image captions (if used via Pandoc) */
+figcaption {
+    text-align: center;
+    font-size: 9pt;
+    color: #8b949e;
+    font-style: italic;
+}
+
+/* Definition lists (used in some docs) */
+dt {
+    font-weight: 600;
+    color: #58a6ff;
+    margin-top: 8px;
+}
+
+dd { margin-left: 24px; }
+
+/* Task lists (checkboxes) */
+input[type="checkbox"] {
+    margin-right: 6px;
+}
+
+/* Superscript / Subscript */
+sup, sub { font-size: 0.8em; }
+
+/* Print helper: avoid breaking tables/blockquotes across pages */
+@media print {
+    pre, blockquote, img { page-break-inside: avoid; }
+    table { page-break-inside: auto; }
+    tr { page-break-inside: avoid; }
+    h1, h2, h3, h4 { page-break-after: avoid; }
+}
