@@ -17,7 +17,7 @@ REMOTE_HOST="${REMOTE_HOST:-100.69.192.67}"
 REMOTE_JOBS='agent/jobs'   # relative to the remote home, so scp and rsync agree
 LOCAL_ROOT="${XDG_DATA_HOME:-$HOME/.local/share}/fedora-agent"
 RUNNER_NAME="fedora-agent-job"
-MODELS_DEFAULT="opencode/deepseek-v4.1-flash-free,opencode/mimo-v2.6-flash-free,opencode/nemotron-3.5-lightning-free"
+MODELS_DEFAULT="opencode/muse-ember-1.1-free,opencode/deepseek-v4.1-flash-free,opencode/mimo-v2.6-flash-free"
 EXCLUDES=(node_modules .venv venv __pycache__ target build dist .gradle .next vendor)
 SSH_OPTS=(-o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10
           -o ServerAliveInterval=30 -o ServerAliveCountMax=3

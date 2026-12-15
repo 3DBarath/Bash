@@ -24,7 +24,7 @@ The blocking call is the notification. Short jobs return inline; long ones are b
 
 ## Model fallback
 
-`--models` defaults to `opencode/deepseek-v4.1-flash-free,opencode/mimo-v2.6-flash-free,opencode/nemotron-3.5-lightning-free`.
+`--models` defaults to `opencode/muse-ember-1.1-free,opencode/deepseek-v4.1-flash-free,opencode/mimo-v2.6-flash-free`.
 
 If an attempt fails with a provider error matching rate/quota/limit/429/402/unavailable/no-route/overload/capacity/timeout, the next model is tried on the **same session** (`--session <sid>`) with a note to continue rather than restart. Every other failure stops immediately. Each model is tried once; when all are spent the job exits `75` and leaves a `NEED_MODEL` marker. The model is per-message in opencode, so session continuity across models is native.
 
