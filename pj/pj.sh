@@ -288,8 +288,6 @@ case "${1:-}" in
       --ansi \
       --delimiter='\t' \
       --with-nth=1 \
-      --header='Alt +   0 Recent    1 Godot    2 Idea    3 Web' \
-      --header-first \
       "${switches[@]}" \
       --prompt="$view > " \
       --pointer="▶" \
