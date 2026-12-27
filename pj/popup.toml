@@ -6,7 +6,7 @@ blur = false
 padding = { x = 6, y = 6 }
 
 [window.dimensions]
-columns = 68
+columns = 52
 lines = 15
 
 [scrolling]
