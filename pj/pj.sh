@@ -51,7 +51,7 @@ project_paths() {
 format_projects() {
   project_paths "${1:-Recent}" | awk -v home="$HOME/" '
   function row(name, color, detail) {
-    printf "\033[1;38;5;%dm%-16s  %s\033[0m  \033[38;5;247m%s\033[0m\t%s\n", color, name, icon, detail, orig
+    printf "\033[1;38;5;%dm%s  %-16s\033[0m  \033[38;5;247m%s\033[0m\t%s\n", color, icon, name, detail, orig
   }
   NF && !seen[$0]++ {
     orig = $0
