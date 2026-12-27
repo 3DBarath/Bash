@@ -49,7 +49,11 @@ project_paths() {
 }
 
 format_projects() {
-  project_paths "${1:-Recent}" | awk -v home="$HOME/" 'NF && !seen[$0]++ {
+  project_paths "${1:-Recent}" | awk -v home="$HOME/" '
+  function row(name, color, detail) {
+    printf "\033[38;5;%dm%-28s\033[0m  \033[38;5;247m%s\033[0m\t%s\n", color, name, detail, orig
+  }
+  NF && !seen[$0]++ {
     orig = $0
     if (orig ~ /^ssh:/) {
       e = substr(orig, 5)
@@ -60,28 +64,25 @@ format_projects() {
         name = e
         dest = e
       }
-      printf "\033[38;5;115m%-7s\033[0m %-22s %s\t%s\n", "SSH", name, dest, orig
+      row(name, 115, "SSH / " dest)
       next
     }
     rel = orig
     if (index(rel, home) == 1) rel = substr(rel, length(home)+1)
     sub(/\/$/, "", rel)
-    group = "Other"; color = 183
-    if (rel ~ /^Godot(\/|$)/) { group = "Godot"; color = 111 }
-    if (rel ~ /^IdeaProjects(\/|$)/) { group = "Idea"; color = 114 }
-    if (rel ~ /^Documents\/Web(\/|$)/) { group = "Web"; color = 231 }
-    if (rel ~ /^Documents\/Rust(\/|$)/) { group = "Rust"; color = 208 }
-    if (rel ~ /^Documents\/Python(\/|$)/) { group = "Python"; color = 221 }
-    if (rel ~ /^Documents\/Bash(\/|$)/) { group = "Bash"; color = 81 }
-    if (rel ~ /^Documents\/Automation(\/|$)/) { group = "Auto"; color = 79 }
-    if (rel ~ /^Documents\/ExperimentalLab(\/|$)/) { group = "Lab"; color = 141 }
-    if (rel ~ /^Documents\/FinalProject(\/|$)/) { group = "Final"; color = 180 }
-    if (rel ~ /^Documents\/Marketing(\/|$)/) { group = "Market"; color = 212 }
-    if (rel ~ /^Documents\/aztrox-release(\/|$)/) { group = "Release"; color = 203 }
+    color = 253
+    if (rel ~ /^Godot(\/|$)/) color = 111
+    if (rel ~ /^IdeaProjects(\/|$)/) color = 150
+    if (rel ~ /^Documents\/Web(\/|$)/) color = 231
+    if (rel ~ /^Documents\/Rust(\/|$)/) color = 215
+    if (rel ~ /^Documents\/Python(\/|$)/) color = 222
+    if (rel ~ /^Documents\/(Bash|Automation)(\/|$)/) color = 116
     n = split(rel, p, "/")
     parent = substr(rel, 1, length(rel)-length(p[n]))
+    sub(/^Documents\//, "", parent)
+    sub(/\/$/, "", parent)
     if (rel ~ /^(Godot|IdeaProjects|Documents\/Web)$/) parent = "Open workspace"
-    printf "\033[38;5;%dm%-7s \033[1m%-22s\033[0m \033[38;5;245m%s\033[0m\t%s\n", color, group, p[n], parent, orig
+    row(p[n], color, parent)
   }'
 }
 
@@ -280,7 +281,7 @@ case "${1:-}" in
       --ansi \
       --delimiter='\t' \
       --with-nth=1 \
-      --header='Alt-0 Recent   Alt-1 Godot   Alt-2 IdeaProjects   Alt-3 Web' \
+      --header='Alt +   0 Recent    1 Godot    2 Idea    3 Web' \
       --header-first \
       "${switches[@]}" \
       --prompt="$view > " \
@@ -289,7 +290,7 @@ case "${1:-}" in
       --height=100% \
       --layout=reverse \
       --border=rounded \
-      --color='border:#5e6378,prompt:#a594fd,pointer:#bb9af7' \
+      --color='border:#484c5c,header:#969baa,prompt:#b7a6ff,pointer:#bb9af7,bg+:#262936' \
       --preview='ls -la --color=always {2} 2>/dev/null' \
       --preview-window=right:45%:hidden \
       --bind='?:toggle-preview' \
