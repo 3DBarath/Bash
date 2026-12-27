@@ -51,11 +51,13 @@ project_paths() {
 format_projects() {
   project_paths "${1:-Recent}" | awk -v home="$HOME/" '
   function row(name, color, detail) {
-    printf "\033[1;38;5;%dm%-16s\033[0m  \033[38;5;247m%s\033[0m\t%s\n", color, name, detail, orig
+    printf "\033[1;38;5;%dm%-16s  %s\033[0m  \033[38;5;247m%s\033[0m\t%s\n", color, name, icon, detail, orig
   }
   NF && !seen[$0]++ {
     orig = $0
+    icon = ""
     if (orig ~ /^ssh:/) {
+      icon = ""
       e = substr(orig, 5)
       if (index(e, "|")) {
         name = substr(e, 1, index(e, "|") - 1)
@@ -71,12 +73,12 @@ format_projects() {
     if (index(rel, home) == 1) rel = substr(rel, length(home)+1)
     sub(/\/$/, "", rel)
     color = 183
-    if (rel ~ /^Godot(\/|$)/) color = 111
-    if (rel ~ /^IdeaProjects(\/|$)/) color = 114
-    if (rel ~ /^Documents\/Web(\/|$)/) color = 231
-    if (rel ~ /^Documents\/Rust(\/|$)/) color = 208
-    if (rel ~ /^Documents\/Python(\/|$)/) color = 221
-    if (rel ~ /^Documents\/Bash(\/|$)/) color = 81
+    if (rel ~ /^Godot(\/|$)/) { color = 111; icon = "" }
+    if (rel ~ /^IdeaProjects(\/|$)/) { color = 114; icon = "" }
+    if (rel ~ /^Documents\/Web(\/|$)/) { color = 231; icon = "" }
+    if (rel ~ /^Documents\/Rust(\/|$)/) { color = 208; icon = "" }
+    if (rel ~ /^Documents\/Python(\/|$)/) { color = 221; icon = "" }
+    if (rel ~ /^Documents\/Bash(\/|$)/) { color = 81; icon = "" }
     if (rel ~ /^Documents\/Automation(\/|$)/) color = 79
     if (rel ~ /^Documents\/ExperimentalLab(\/|$)/) color = 141
     if (rel ~ /^Documents\/FinalProject(\/|$)/) color = 180

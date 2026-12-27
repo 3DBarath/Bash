@@ -13,6 +13,7 @@ lines = 15
 history = 0
 
 [font]
+normal = { family = "JetBrainsMono Nerd Font" }
 size = 13.0
 
 [colors.primary]
