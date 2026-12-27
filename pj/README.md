@@ -13,8 +13,13 @@ Frictionless fuzzy project navigator with MRU (Most Recently Used) tracking, ter
 ## CLI Usage
 
 ```bash
-# Fuzzy jump to a project
+# Fuzzy jump to a project (recent projects)
 pj
+
+# Browse a workspace (root + immediate visible directories + nested saved paths)
+pj godot
+pj idea
+pj web
 
 # Save current directory to project list
 pj this
@@ -82,14 +87,20 @@ Because a child process cannot change its parent shell's working directory, thin
 - **Desktop Entry**: `~/.local/share/applications/pj.desktop`
 - **Keybinding**: Bind `pj.desktop` to a global shortcut (e.g., `Meta+P`) in KDE System Settings.
 
-In the popup picker, hold Alt with a key to start a tool in the selected project:
+In the popup picker, hold Alt with a key to switch views or start a tool in the selected project:
 
 | Key | Action |
 | --- | --- |
+| `Alt+1` | Switch to Godot workspace |
+| `Alt+2` | Switch to IdeaProjects workspace |
+| `Alt+3` | Switch to Web workspace |
+| `Alt+0` | Switch to Recent projects |
 | `Enter` | Open a plain Alacritty window |
 | `Alt+A` | Start `agy` in Alacritty (remote host: `ssh -A`) |
 | `Alt+O` | Start `opencode` in Alacritty |
 | `Alt+D`, `Alt+E` | Open the folder in Dolphin. For a remote host: `fedora-transfer gui` |
+
+Workspace views show the workspace root, its immediate visible directories, and any nested saved paths. Browsing a workspace does not save entries; run `pj this` to save a directory.
 
 Plain `a`, `o`, `d`, and `e` stay available for filtering the list.
 

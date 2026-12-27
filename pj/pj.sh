@@ -26,9 +26,30 @@ else
   RESET=""
 fi
 
-# Format saved entries for fzf: name, dimmed detail, tab, raw entry
+# Workspace views are transient. Keep the root first, then saved projects
+# in recency order, then the remaining visible folders alphabetically.
+project_paths() {
+  local root path
+  case "$1" in
+    Godot) root="$HOME/Godot" ;;
+    IdeaProjects) root="$HOME/IdeaProjects" ;;
+    Web) root="$HOME/Documents/Web" ;;
+    *) cat "$PJ_FILE"; return ;;
+  esac
+  [[ -d "$root" ]] || return 0
+  printf '%s\n' "$root"
+  while IFS= read -r path; do
+    if [[ "$path" == "$root/"* && -d "$path" ]]; then
+      printf '%s\n' "${path%/}"
+    fi
+  done < "$PJ_FILE"
+  for path in "$root"/*/; do
+    if [[ -d "$path" ]]; then printf '%s\n' "${path%/}"; fi
+  done
+}
+
 format_projects() {
-  awk -v home="$HOME" '{
+  project_paths "${1:-Recent}" | awk -v home="$HOME/" 'NF && !seen[$0]++ {
     orig = $0
     if (orig ~ /^ssh:/) {
       e = substr(orig, 5)
@@ -39,14 +60,21 @@ format_projects() {
         name = e
         dest = e
       }
-      printf "%-26s \033[38;5;115m%s\033[0m\t%s\n", name, dest, orig
+      printf "\033[38;5;115m%-7s\033[0m %-22s %s\t%s\n", "SSH", name, dest, orig
       next
     }
     rel = orig
-    sub("^" home "/", "", rel)
+    if (index(rel, home) == 1) rel = substr(rel, length(home)+1)
+    sub(/\/$/, "", rel)
+    group = "Local"; color = 245
+    if (rel ~ /^Godot(\/|$)/) { group = "Godot"; color = 111 }
+    if (rel ~ /^IdeaProjects(\/|$)/) { group = "Idea"; color = 177 }
+    if (rel ~ /^Documents\/Web(\/|$)/) { group = "Web"; color = 114 }
     n = split(rel, p, "/")
-    printf "%-26s \033[38;5;242m%s\033[0m\t%s\n", p[n], rel, orig
-  }' "$PJ_FILE"
+    parent = substr(rel, 1, length(rel)-length(p[n]))
+    if (rel ~ /^(Godot|IdeaProjects|Documents\/Web)$/) parent = "Open workspace"
+    printf "\033[38;5;%dm%-7s\033[0m \033[1m%-22s\033[0m \033[38;5;245m%s\033[0m\t%s\n", color, group, p[n], parent, orig
+  }'
 }
 
 # Entry layout is ssh:NAME|user@host; NAME is optional
@@ -106,6 +134,10 @@ touch_mru() {
 }
 
 case "${1:-}" in
+  --rows)
+    format_projects "$2"
+    ;;
+
   this)
     cur="${2:-$PWD}"
     if ! grep -Fxq "$cur" "$PJ_FILE" 2>/dev/null; then
@@ -205,6 +237,7 @@ case "${1:-}" in
     printf "\n  ${BOLD}${ACCENT}pj${RESET}  ${DIM}· fuzzy project jumper (MRU)${RESET}\n\n" >&2
     printf "  ${BOLD}Commands${RESET}\n\n" >&2
     printf "    ${ACCENT}%-12s${RESET} %s\n" "pj" "Fuzzy select and cd into project (MRU order)" >&2
+    printf "    ${ACCENT}%-12s${RESET} %s\n" "pj godot" "Browse a workspace: godot, idea or web" >&2
     printf "    ${ACCENT}%-12s${RESET} %s\n" "pj this" "Save current directory" >&2
     printf "    ${ACCENT}%-12s${RESET} %s\n" "pj ssh" "Save a remote host (name user@host)" >&2
     printf "    ${ACCENT}%-12s${RESET} %s\n" "pj connect" "Open an SSH session (ssh -A)" >&2
@@ -215,22 +248,34 @@ case "${1:-}" in
     ;;
 
   *)
-    if [[ ! -s "$PJ_FILE" ]]; then
-      printf "${DIM}No projects saved yet. Run 'pj this' inside a project first.${RESET}\n" >&2
-      exit 0
-    fi
+    case "${1:-}" in
+      godot) view=Godot ;;
+      idea|ideaprojects) view=IdeaProjects ;;
+      web) view=Web ;;
+      *) view=Recent ;;
+    esac
+    PJ_SCRIPT=$(readlink -f "${BASH_SOURCE[0]}")
+    export PJ_SCRIPT
+    switches=()
+    views=(Recent Godot IdeaProjects Web)
+    for i in "${!views[@]}"; do
+      label=${views[i]}
+      switches+=(--bind="alt-$i:clear-query+change-prompt($label > )+reload(bash \"\$PJ_SCRIPT\" --rows $label)+first")
+    done
 
-    # Read MRU list directly (preserving file order)
     expect_args=()
     if [[ "$PJ_ACTIONS" == "1" ]]; then
       expect_args=(--expect=alt-a,alt-o,alt-d,alt-e)
     fi
 
-    selection=$(format_projects | fzf \
+    selection=$(format_projects "$view" | fzf \
       --ansi \
       --delimiter='\t' \
       --with-nth=1 \
-      --prompt="⚡ Jump > " \
+      --header='Alt-0 Recent   Alt-1 Godot   Alt-2 IdeaProjects   Alt-3 Web' \
+      --header-first \
+      "${switches[@]}" \
+      --prompt="$view > " \
       --pointer="▶" \
       --no-info \
       --height=100% \
