@@ -68,12 +68,12 @@ format_projects() {
     sub(/\/$/, "", rel)
     group = "Local"; color = 245
     if (rel ~ /^Godot(\/|$)/) { group = "Godot"; color = 111 }
-    if (rel ~ /^IdeaProjects(\/|$)/) { group = "Idea"; color = 177 }
-    if (rel ~ /^Documents\/Web(\/|$)/) { group = "Web"; color = 114 }
+    if (rel ~ /^IdeaProjects(\/|$)/) { group = "Idea"; color = 114 }
+    if (rel ~ /^Documents\/Web(\/|$)/) { group = "Web"; color = 231 }
     n = split(rel, p, "/")
     parent = substr(rel, 1, length(rel)-length(p[n]))
     if (rel ~ /^(Godot|IdeaProjects|Documents\/Web)$/) parent = "Open workspace"
-    printf "\033[38;5;%dm%-7s\033[0m \033[1m%-22s\033[0m \033[38;5;245m%s\033[0m\t%s\n", color, group, p[n], parent, orig
+    printf "\033[38;5;%dm%-7s%s \033[1m%-22s\033[0m \033[38;5;245m%s\033[0m\t%s\n", color, group, (group == "Local" ? "\033[0m" : ""), p[n], parent, orig
   }'
 }
 
