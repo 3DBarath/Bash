@@ -66,14 +66,22 @@ format_projects() {
     rel = orig
     if (index(rel, home) == 1) rel = substr(rel, length(home)+1)
     sub(/\/$/, "", rel)
-    group = "Local"; color = 245
+    group = "Other"; color = 183
     if (rel ~ /^Godot(\/|$)/) { group = "Godot"; color = 111 }
     if (rel ~ /^IdeaProjects(\/|$)/) { group = "Idea"; color = 114 }
     if (rel ~ /^Documents\/Web(\/|$)/) { group = "Web"; color = 231 }
+    if (rel ~ /^Documents\/Rust(\/|$)/) { group = "Rust"; color = 208 }
+    if (rel ~ /^Documents\/Python(\/|$)/) { group = "Python"; color = 221 }
+    if (rel ~ /^Documents\/Bash(\/|$)/) { group = "Bash"; color = 81 }
+    if (rel ~ /^Documents\/Automation(\/|$)/) { group = "Auto"; color = 79 }
+    if (rel ~ /^Documents\/ExperimentalLab(\/|$)/) { group = "Lab"; color = 141 }
+    if (rel ~ /^Documents\/FinalProject(\/|$)/) { group = "Final"; color = 180 }
+    if (rel ~ /^Documents\/Marketing(\/|$)/) { group = "Market"; color = 212 }
+    if (rel ~ /^Documents\/aztrox-release(\/|$)/) { group = "Release"; color = 203 }
     n = split(rel, p, "/")
     parent = substr(rel, 1, length(rel)-length(p[n]))
     if (rel ~ /^(Godot|IdeaProjects|Documents\/Web)$/) parent = "Open workspace"
-    printf "\033[38;5;%dm%-7s%s \033[1m%-22s\033[0m \033[38;5;245m%s\033[0m\t%s\n", color, group, (group == "Local" ? "\033[0m" : ""), p[n], parent, orig
+    printf "\033[38;5;%dm%-7s \033[1m%-22s\033[0m \033[38;5;245m%s\033[0m\t%s\n", color, group, p[n], parent, orig
   }'
 }
 
